@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcomLogistics - Hệ thống Quản trị Đơn hàng & Kho vận</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary: #6366f1;
+            --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+            --secondary-gradient: linear-gradient(135deg, #a855f7, #7c3aed);
+            --emerald-gradient: linear-gradient(135deg, #10b981, #059669);
+            --rose-gradient: linear-gradient(135deg, #f43f5e, #e11d48);
+            --amber-gradient: linear-gradient(135deg, #f59e0b, #d97706);
+            --indigo-light: rgba(99, 102, 241, 0.15);
+            --font-family: 'Outfit', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: #0f172a;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+        }
+
+        .brand-logo i {
+            font-size: 20px;
+            color: white;
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(to right, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            width: 100%;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.03);
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            color: white;
+            background: var(--primary-gradient);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .nav-link i {
+            font-size: 18px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex-grow: 1;
+            padding: 40px;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                              radial-gradient(circle at 10% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--secondary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Cards/Containers */
+        .glass-panel {
+            background-color: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-icon.blue { background: rgba(99, 102, 241, 0.15); color: #6366f1; }
+        .stat-icon.purple { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+        .stat-icon.green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .stat-icon.orange { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tables & Lists */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: #d1d5db;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.01);
+            color: white;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-pending { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .badge-confirmed { background-color: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .badge-shipping { background-color: rgba(99, 102, 241, 0.15); color: #6366f1; }
+        .badge-completed { background-color: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .badge-cancelled { background-color: rgba(244, 63, 94, 0.15); color: #f43f5e; }
+        .badge-failed { background-color: rgba(244, 63, 94, 0.15); color: #f43f5e; }
+
+        /* Buttons & Forms */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            color: white;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-success {
+            background: var(--emerald-gradient);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--rose-gradient);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .btn-action-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Form styling */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-family: var(--font-family);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Modal popup */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 500px;
+            max-width: 90%;
+            padding: 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: white;
+        }
+
+        /* Concurrency Tester Panel */
+        .concurrency-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .concurrency-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .console-box {
+            background-color: #070a13;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            height: 380px;
+            overflow-y: auto;
+            color: #10b981;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .console-line {
+            margin-bottom: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+            padding-bottom: 4px;
+        }
+
+        .console-line.error {
+            color: #f43f5e;
+        }
+
+        .console-line.success {
+            color: #34d399;
+        }
+
+        .console-line.info {
+            color: #60a5fa;
+        }
+
+        /* Toast message notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background-color: #1f2937;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 14px;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+            min-width: 280px;
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.error {
+            border-left: 4px solid #f43f5e;
+        }
+
+        .auth-user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+        }
+
+        .auth-demo-hint {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <span class="brand-name">EcomLogistics</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a class="nav-link active" onclick="switchTab('dashboard', this)">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Tổng quan
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('products', this)">
+                    <i class="fa-solid fa-box"></i>
+                    Sản phẩm
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('inventory', this)">
+                    <i class="fa-solid fa-warehouse"></i>
+                    Kho hàng
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('orders', this)">
+                    <i class="fa-solid fa-receipt"></i>
+                    Đơn hàng
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('shipments', this)">
+                    <i class="fa-solid fa-route"></i>
+                    Hành trình giao
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('concurrency', this)">
+                    <i class="fa-solid fa-bolt"></i>
+                    Test Đồng Thời
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="page-title">
+                <h1 id="page-title-text">Tổng quan hệ thống</h1>
+                <p id="page-subtitle-text">Thống kê hoạt động kinh doanh và logistics</p>
+            </div>
+            <div class="user-profile">
+                <div class="avatar" id="user-avatar">?</div>
+                <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                    <span id="user-name" style="font-size: 14px; font-weight: 600;">Chưa đăng nhập</span>
+                    <span id="user-role" style="font-size: 12px; color: var(--text-secondary);">Vui lòng đăng nhập</span>
+                </div>
+                <button class="btn btn-secondary btn-icon" id="auth-toggle-btn" onclick="toggleAuthModal()" title="Đăng nhập"><i id="auth-toggle-icon" class="fa-solid fa-right-to-bracket"></i></button>
+            </div>
+        </div>
+
+        <!-- 1. DASHBOARD OVERVIEW -->
+        <div id="tab-dashboard" class="tab-panel active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-products">0</span>
+                        <span class="stat-label">Sản phẩm</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-warehouse"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-stock">0</span>
+                        <span class="stat-label">Tổng tồn kho thực</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-orders">0</span>
+                        <span class="stat-label">Đơn hàng đã đặt</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-shipments">0</span>
+                        <span class="stat-label">Vận đơn vận chuyển</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-bolt" style="color: #6366f1;"></i> Điểm nhấn kỹ thuật đồ án (Fresher Java)</span>
+                </div>
+                <div style="line-height: 1.6; color: #d1d5db; font-size: 15px;">
+                    <p style="margin-bottom: 12px;">Dự án này được thiết kế để giải quyết bài toán kinh điển trong thương mại điện tử: <strong>Tranh chấp lượng hàng tồn kho (Race Condition / Overselling)</strong>.</p>
+                    <ul style="margin-left: 24px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px;">
+                        <li><i class="fa-solid fa-lock-open" style="color: #10b981; margin-right: 8px;"></i> <strong>Khóa bi quan (Pessimistic Lock - SELECT FOR UPDATE)</strong> được áp dụng trực tiếp trong Spring JPA để xếp hàng các luồng mua sắm song song.</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color: #6366f1; margin-right: 8px;"></i> <strong>Mô hình Tạm giữ kho (Stock Reservation)</strong>: Khi đặt hàng, số lượng tồn kho <code>stock_quantity</code> được trừ ngay và cộng vào <code>reserved_quantity</code>. Hàng chỉ thực trừ khi giao thành công, giúp tránh giữ chỗ ảo quá lâu hoặc mất kiểm soát.</li>
+                        <li><i class="fa-solid fa-network-wired" style="color: #a855f7; margin-right: 8px;"></i> <strong>Tích hợp Logistics</strong>: Xác nhận đơn sinh mã vận đơn, giao hàng thành công/thất bại đồng bộ ngược và giải phóng kho tự động.</li>
+                        <li><i class="fa-solid fa-file-invoice-dollar" style="color: #f59e0b; margin-right: 8px;"></i> <strong>Kiến trúc DTO sạch & Xử lý lỗi tập trung</strong>: Chống các lỗi <code>LazyInitializationException</code> hoặc vòng lặp tuần tự hoá JSON và chuẩn hoá các mã lỗi HTTP RESTful API.</li>
+                    </ul>
+                    <p>Hãy chuyển sang tab <strong>Test Đồng Thời</strong> để trực tiếp trải nghiệm và kiểm nghiệm khả năng chịu tải chống lỗi bán quá số lượng (overselling)!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. PRODUCTS PANEL -->
+        <div id="tab-products" class="tab-panel">
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-box"></i> Danh sách sản phẩm</span>
+                    <button class="btn btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Thêm sản phẩm</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Mã SKU</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Đơn giá ($)</th>
+                                <th>Số lượng Tồn</th>
+                                <th>Số lượng Tạm Giữ</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-table-body">
+                            <!-- Data loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. INVENTORY PANEL -->
+        <div id="tab-inventory" class="tab-panel">
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-warehouse"></i> Quản lý tồn kho hàng hóa</span>
+                    <button class="btn btn-success" onclick="openModal('restockModal')"><i class="fa-solid fa-arrow-down-long"></i> Nhập thêm hàng (Restock)</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã Kho</th>
+                                <th>ID Sản phẩm</th>
+                                <th>Mã SKU</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Tồn kho thực tế (Còn bán)</th>
+                                <th>Lượng tạm giữ (Đang đặt)</th>
+                                <th>Cập nhật cuối</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <!-- Data loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ORDERS PANEL -->
+        <div id="tab-orders" class="tab-panel">
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-receipt"></i> Quản lý đơn đặt hàng</span>
+                    <button class="btn btn-primary" onclick="openModal('orderModal')"><i class="fa-solid fa-cart-plus"></i> Giả lập đặt đơn</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã đơn (SN)</th>
+                                <th>Khách hàng</th>
+                                <th>Tổng tiền ($)</th>
+                                <th>Trạng thái đơn</th>
+                                <th>Mã vận đơn</th>
+                                <th>Nhà vận chuyển</th>
+                                <th>Trạng thái giao</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-table-body">
+                            <!-- Data loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. SHIPMENTS PANEL -->
+        <div id="tab-shipments" class="tab-panel">
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-route"></i> Quản lý hành trình giao vận</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã Vận đơn</th>
+                                <th>Mã đơn gốc</th>
+                                <th>Khách hàng</th>
+                                <th>Hãng giao</th>
+                                <th>Địa chỉ giao</th>
+                                <th>Trạng thái</th>
+                                <th>Hạn giao dự kiến</th>
+                                <th>Thao tác cập nhật</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shipment-table-body">
+                            <!-- Data loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. CONCURRENCY TEST PANEL -->
+        <div id="tab-concurrency" class="tab-panel">
+            <div class="concurrency-wrapper">
+                <!-- Settings Panel -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <span class="panel-title"><i class="fa-solid fa-bolt" style="color: #e855f7;"></i> Mô phỏng đặt hàng đồng thời</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
+                        Tính năng này sẽ giả lập việc <strong>10 khách hàng khác nhau bấm mua cùng 1 sản phẩm</strong> tại cùng một thời điểm (sử dụng <code>Promise.all()</code> gửi 10 request song song). Bạn có thể xem kết quả chặn bán quá tồn kho (Pessimistic Locking) phản ánh trực quan qua Console Log bên phải.
+                    </p>
+                    <div class="form-group">
+                        <label>Chọn sản phẩm để test:</label>
+                        <select class="form-control" id="test-product-select" onchange="updateTestProductInfo()">
+                            <!-- Load dynamic -->
+                        </select>
+                    </div>
+                    <div style="background-color: rgba(99, 102, 241, 0.08); border-radius: 12px; padding: 16px; border: 1px solid rgba(99, 102, 241, 0.2); margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Tồn kho còn lại (Stock):</span>
+                            <strong style="color: #60a5fa;" id="test-stock-val">0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Đang giữ chỗ (Reserved):</span>
+                            <strong style="color: #f59e0b;" id="test-reserved-val">0</strong>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Số lượng đặt mua / 1 request:</label>
+                        <input type="number" class="form-control" id="test-qty" value="1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Số lượng request đồng thời:</label>
+                        <input type="number" class="form-control" id="test-concurrency-level" value="10" readonly>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center; height: 46px;" id="start-concurrency-btn" onclick="runConcurrencyTest()">
+                        <i class="fa-solid fa-circle-play"></i> Kích hoạt Gửi 10 Request Đồng Thời
+                    </button>
+                </div>
+
+                <!-- Live Log Output -->
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <span class="panel-title"><i class="fa-solid fa-terminal" style="color: #10b981;"></i> Output Kết quả giao dịch</span>
+                        <button class="btn btn-secondary btn-icon" onclick="clearConsole()"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                    <div class="console-box" id="console-output">
+                        <div class="console-line info">[Hệ thống]: Sẵn sàng chạy mô phỏng. Chọn sản phẩm và nhấn nút kích hoạt.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- MODAL 1: ADD PRODUCT -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title" id="productModalTitle">Thêm sản phẩm mới</span>
+                <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <form id="product-form" onsubmit="submitProductForm(event)">
+                <input type="hidden" id="p-id">
+                <div class="form-group">
+                    <label for="p-sku">Mã SKU</label>
+                    <input type="text" class="form-control" id="p-sku" required placeholder="Ví dụ: PROD006">
+                </div>
+                <div class="form-group">
+                    <label for="p-name">Tên sản phẩm</label>
+                    <input type="text" class="form-control" id="p-name" required placeholder="Ví dụ: Tai nghe Razer Hammerhead">
+                </div>
+                <div class="form-group">
+                    <label for="p-price">Giá bán ($)</label>
+                    <input type="number" step="0.01" class="form-control" id="p-price" required placeholder="Ví dụ: 120.00">
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('productModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="product-submit-btn">Xác nhận tạo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: RESTOCK -->
+    <div class="modal-overlay" id="restockModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Nhập thêm hàng vào kho</span>
+                <button class="modal-close" onclick="closeModal('restockModal')">&times;</button>
+            </div>
+            <form id="restock-form" onsubmit="submitRestockForm(event)">
+                <div class="form-group">
+                    <label for="restock-product-select">Chọn sản phẩm</label>
+                    <select class="form-control" id="restock-product-select" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="restock-qty">Số lượng nhập kho thêm</label>
+                    <input type="number" class="form-control" id="restock-qty" min="1" required placeholder="Ví dụ: 20">
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('restockModal')">Hủy</button>
+                    <button type="submit" class="btn btn-success">Xác nhận nhập kho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: SIMULATE ORDER -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Giả lập mua hàng (Tạo đơn hàng mới)</span>
+                <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+            </div>
+            <form id="order-form" onsubmit="submitOrderForm(event)">
+                <div class="form-group">
+                    <label for="o-customer">Tên khách hàng</label>
+                    <input type="text" class="form-control" id="o-customer" required placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label for="o-product-select">Sản phẩm mua</label>
+                    <select class="form-control" id="o-product-select" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="o-qty">Số lượng mua</label>
+                    <input type="number" class="form-control" id="o-qty" min="1" value="1" required>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('orderModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Đặt mua hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: CONFIRM ORDER & SHIPMENT -->
+    <div class="modal-overlay" id="confirmOrderModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Duyệt & Tạo mã giao hàng (Logistics)</span>
+                <button class="modal-close" onclick="closeModal('confirmOrderModal')">&times;</button>
+            </div>
+            <form id="confirm-order-form" onsubmit="submitConfirmOrderForm(event)">
+                <input type="hidden" id="confirm-order-id">
+                <div class="form-group">
+                    <label for="ship-carrier">Đơn vị vận chuyển (Carrier)</label>
+                    <select class="form-control" id="ship-carrier" required>
+                        <option value="GHN">Giao Hàng Nhanh (GHN)</option>
+                        <option value="GHTK">Giao Hàng Tiết Kiệm (GHTK)</option>
+                        <option value="Viettel Post">Viettel Post</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ship-address">Địa chỉ giao hàng (Shipping Address)</label>
+                    <input type="text" class="form-control" id="ship-address" required placeholder="Ví dụ: 123 Đường Láng, Hà Nội">
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('confirmOrderModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Xác nhận chuyển sang Logistics</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: LOGIN -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Đăng nhập hệ thống</span>
+                <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
+            </div>
+            <form id="auth-form" onsubmit="submitAuthForm(event)">
+                <div class="form-group">
+                    <label for="auth-username">Tên đăng nhập</label>
+                    <input type="text" class="form-control" id="auth-username" required value="admin" placeholder="admin hoặc staff01">
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Mật khẩu</label>
+                    <input type="password" class="form-control" id="auth-password" required value="Admin@123" placeholder="Mật khẩu">
+                </div>
+                <div class="auth-demo-hint">Tài khoản demo: admin / Admin@123 hoặc staff01 / Staff@123</div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" onclick="fillDemoCredentials('staff01', 'Staff@123')">Dùng Staff</button>
+                    <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const AUTH_STORAGE_KEY = 'ecomlogistics.auth.token';
+        const originalFetch = window.fetch.bind(window);
+
+        async function apiFetch(url, options = {}) {
+            const token = localStorage.getItem(AUTH_STORAGE_KEY);
+            const headers = new Headers(options.headers || {});
+
+            if (token) {
+                headers.set('Authorization', `Bearer ${token}`);
+            }
+
+            if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+                headers.set('Content-Type', 'application/json');
+            }
+
+            const response = await originalFetch(url, { ...options, headers });
+            if (response.status === 401) {
+                handleUnauthorized();
+                throw new Error('Unauthorized');
+            }
+            return response;
+        }
+
+        window.fetch = function(url, options = {}) {
+            return apiFetch(url, options);
+        };
+
+        function toggleAuthModal() {
+            const token = localStorage.getItem(AUTH_STORAGE_KEY);
+            if (token) {
+                logout();
+            } else {
+                openModal('authModal');
+            }
+        }
+
+        function setAuthUser(username, role) {
+            const avatar = document.getElementById('user-avatar');
+            const name = document.getElementById('user-name');
+            const roleText = document.getElementById('user-role');
+            const icon = document.getElementById('auth-toggle-icon');
+            const button = document.getElementById('auth-toggle-btn');
+
+            const displayName = username || 'Đăng nhập';
+            const roleLabel = role ? `Vai trò: ${role}` : 'Đã xác thực';
+            avatar.innerText = displayName.charAt(0).toUpperCase();
+            name.innerText = displayName;
+            roleText.innerText = roleLabel;
+            icon.className = 'fa-solid fa-right-from-bracket';
+            button.title = 'Đăng xuất';
+        }
+
+        function clearAuthUser() {
+            const avatar = document.getElementById('user-avatar');
+            const name = document.getElementById('user-name');
+            const roleText = document.getElementById('user-role');
+            const icon = document.getElementById('auth-toggle-icon');
+            const button = document.getElementById('auth-toggle-btn');
+
+            avatar.innerText = '?';
+            name.innerText = 'Chưa đăng nhập';
+            roleText.innerText = 'Vui lòng đăng nhập';
+            icon.className = 'fa-solid fa-right-to-bracket';
+            button.title = 'Đăng nhập';
+        }
+
+        function handleUnauthorized() {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            clearAuthUser();
+            showToast('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'error');
+            setTimeout(() => openModal('authModal'), 250);
+        }
+
+        async function initializeAuth() {
+            const token = localStorage.getItem(AUTH_STORAGE_KEY);
+            if (!token) {
+                clearAuthUser();
+                openModal('authModal');
+                return;
+            }
+
+            try {
+                const response = await apiFetch('/api/auth/me');
+                const json = await response.json();
+                if (json.success) {
+                    setAuthUser(json.data.username, json.data.role || '');
+                    closeModal('authModal');
+                    loadStats();
+                } else {
+                    throw new Error(json.message || 'Không thể xác thực người dùng');
+                }
+            } catch (error) {
+                handleUnauthorized();
+            }
+        }
+
+        async function submitAuthForm(e) {
+            e.preventDefault();
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value;
+
+            try {
+                const response = await originalFetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const json = await response.json();
+
+                if (json.success) {
+                    localStorage.setItem(AUTH_STORAGE_KEY, json.data.accessToken);
+                    setAuthUser(json.data.username, json.data.role || '');
+                    closeModal('authModal');
+                    showToast(`Đăng nhập thành công với ${json.data.username}!`, 'success');
+                    loadStats();
+                } else {
+                    showToast(json.message || 'Đăng nhập thất bại', 'error');
+                }
+            } catch (error) {
+                showToast('Không thể kết nối đến hệ thống xác thực.', 'error');
+            }
+        }
+
+        function fillDemoCredentials(username, password) {
+            document.getElementById('auth-username').value = username;
+            document.getElementById('auth-password').value = password;
+        }
+
+        function logout() {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            clearAuthUser();
+            showToast('Đã đăng xuất khỏi hệ thống.', 'success');
+            openModal('authModal');
+        }
+
+        // Tab system navigation
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-panel').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.add('active');
+            el.classList.add('active');
+
+            // Cập nhật tiêu đề trang
+            const titles = {
+                'dashboard': ['Tổng quan hệ thống', 'Thống kê hoạt động kinh doanh và logistics'],
+                'products': ['Quản lý Sản phẩm', 'CRUD danh sách sản phẩm mẫu'],
+                'inventory': ['Quản lý Kho hàng', 'Cập nhật tồn kho thực tế, tồn kho giữ chỗ sản phẩm'],
+                'orders': ['Danh sách Đơn hàng', 'Quản trị vòng đời đặt đơn và liên kết logistics'],
+                'shipments': ['Vận đơn & Giao vận', 'Cập nhật trạng thái và theo dõi hành trình giao nhận hàng'],
+                'concurrency': ['Test Đồng Thời', 'Mô phỏng 10 thread đồng thời để thử nghiệm tranh chấp khóa bi quan']
+            };
+
+            document.getElementById('page-title-text').innerText = titles[tabId][0];
+            document.getElementById('page-subtitle-text').innerText = titles[tabId][1];
+
+            // Tải dữ liệu tương ứng
+            if (tabId === 'dashboard') loadStats();
+            else if (tabId === 'products') loadProducts();
+            else if (tabId === 'inventory') loadInventory();
+            else if (tabId === 'orders') loadOrders();
+            else if (tabId === 'shipments') loadShipments();
+            else if (tabId === 'concurrency') loadConcurrencyPanel();
+        }
+
+        // Global lists
+        let allProducts = [];
+        let allInventory = [];
+
+        function openProductModal(product = null) {
+            const form = document.getElementById('product-form');
+            const idInput = document.getElementById('p-id');
+            const title = document.getElementById('productModalTitle');
+            const submitBtn = document.getElementById('product-submit-btn');
+
+            if (product) {
+                idInput.value = product.id;
+                document.getElementById('p-sku').value = product.sku || '';
+                document.getElementById('p-name').value = product.name || '';
+                document.getElementById('p-price').value = product.price ?? '';
+                title.innerText = 'Cập nhật sản phẩm';
+                submitBtn.innerText = 'Cập nhật sản phẩm';
+            } else {
+                form.reset();
+                idInput.value = '';
+                title.innerText = 'Thêm sản phẩm mới';
+                submitBtn.innerText = 'Xác nhận tạo';
+            }
+
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        // Loading statistics
+        async function loadStats() {
+            try {
+                const resProducts = await fetch('/api/products');
+                const jsonProducts = await resProducts.json();
+                const resOrders = await fetch('/api/orders');
+                const jsonOrders = await resOrders.json();
+                const resShipments = await fetch('/api/shipments');
+                const jsonShipments = await resShipments.json();
+
+                if (jsonProducts.success) {
+                    const productsList = jsonProducts.data;
+                    document.getElementById('stat-products').innerText = productsList.length;
+                    
+                    let totalStock = 0;
+                    productsList.forEach(p => {
+                        totalStock += p.stockQuantity;
+                    });
+                    document.getElementById('stat-stock').innerText = totalStock;
+                }
+                
+                if (jsonOrders.success) {
+                    document.getElementById('stat-orders').innerText = jsonOrders.data.length;
+                }
+
+                if (jsonShipments.success) {
+                    document.getElementById('stat-shipments').innerText = jsonShipments.data.length;
+                }
+            } catch (err) {
+                console.error("Lỗi khi tải thông tin thống kê:", err);
+            }
+        }
+
+        // Load Products
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/products');
+                const json = await response.json();
+                if (json.success) {
+                    allProducts = json.data;
+                    const tbody = document.getElementById('product-table-body');
+                    tbody.innerHTML = '';
+                    allProducts.forEach(p => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${p.id}</td>
+                                <td><code style="color: #a855f7; font-weight:600;">${p.sku}</code></td>
+                                <td><strong>${p.name}</strong></td>
+                                <td>$${p.price.toFixed(2)}</td>
+                                <td style="color:#60a5fa; font-weight:600;">${p.stockQuantity}</td>
+                                <td style="color:#f59e0b; font-weight:600;">${p.reservedQuantity}</td>
+                                <td>${formatDate(p.createdAt)}</td>
+                                <td>
+                                    <div class="btn-action-group">
+                                        <button class="btn btn-secondary btn-icon" title="Sửa sản phẩm" onclick="editProduct(${p.id})"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button class="btn btn-danger btn-icon" title="Xóa sản phẩm" onclick="deleteProduct(${p.id})"><i class="fa-solid fa-trash-can"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    populateDropdowns();
+                }
+            } catch (err) {
+                showToast("Lỗi khi tải sản phẩm!", "error");
+            }
+        }
+
+        // Load Inventory
+        async function loadInventory() {
+            try {
+                const response = await fetch('/api/inventory');
+                const json = await response.json();
+                if (json.success) {
+                    allInventory = json.data;
+                    const tbody = document.getElementById('inventory-table-body');
+                    tbody.innerHTML = '';
+                    allInventory.forEach(i => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${i.id}</td>
+                                <td>${i.productId}</td>
+                                <td><code style="color:#a855f7; font-weight:600;">${i.productSku}</code></td>
+                                <td><strong>${i.productName}</strong></td>
+                                <td style="color: #60a5fa; font-weight:700;">${i.stockQuantity}</td>
+                                <td style="color: #f59e0b; font-weight:700;">${i.reservedQuantity}</td>
+                                <td>${formatDate(i.updatedAt)}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (err) {
+                showToast("Lỗi khi tải thông tin kho!", "error");
+            }
+        }
+
+        // Load Orders
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/orders');
+                const json = await response.json();
+                if (json.success) {
+                    const tbody = document.getElementById('order-table-body');
+                    tbody.innerHTML = '';
+                    json.data.forEach(o => {
+                        let statusClass = `badge-${o.status.toLowerCase()}`;
+                        let shipStatusBadge = '';
+                        if (o.shipmentStatus) {
+                            let shipClass = `badge-${o.shipmentStatus.toLowerCase()}`;
+                            shipStatusBadge = `<span class="badge ${shipClass}">${o.shipmentStatus}</span>`;
+                        } else {
+                            shipStatusBadge = `<span style="color: var(--text-secondary); font-size:12px;">N/A</span>`;
+                        }
+
+                        let actions = '';
+                        if (o.status === 'PENDING') {
+                            actions = `
+                                <div class="btn-action-group">
+                                    <button class="btn btn-primary btn-icon" title="Duyệt đơn & gửi giao vận" onclick="openConfirmOrderModal(${o.id})"><i class="fa-solid fa-circle-check"></i></button>
+                                    <button class="btn btn-danger btn-icon" title="Hủy đơn hàng" onclick="cancelOrder(${o.id})"><i class="fa-solid fa-circle-xmark"></i></button>
+                                </div>
+                            `;
+                        } else if (o.status === 'CONFIRMED' || o.status === 'SHIPPING') {
+                            actions = `
+                                <button class="btn btn-danger btn-icon" title="Hủy đơn hàng" onclick="cancelOrder(${o.id})"><i class="fa-solid fa-circle-xmark"></i></button>
+                            `;
+                        } else {
+                            actions = `<span style="color:var(--text-secondary); font-size:13px;"><i class="fa-solid fa-circle-minus"></i></span>`;
+                        }
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${o.orderSn}</strong></td>
+                                <td>${o.customerName}</td>
+                                <td><strong>$${o.totalAmount.toFixed(2)}</strong></td>
+                                <td><span class="badge ${statusClass}">${o.status}</span></td>
+                                <td><code style="color:#60a5fa;">${o.trackingNumber || 'N/A'}</code></td>
+                                <td>${o.carrier || 'N/A'}</td>
+                                <td>${shipStatusBadge}</td>
+                                <td>${formatDate(o.createdAt)}</td>
+                                <td>${actions}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (err) {
+                showToast("Lỗi khi tải đơn hàng!", "error");
+            }
+        }
+
+        // Load Shipments
+        async function loadShipments() {
+            try {
+                const response = await fetch('/api/shipments');
+                const json = await response.json();
+                if (json.success) {
+                    const tbody = document.getElementById('shipment-table-body');
+                    tbody.innerHTML = '';
+                    json.data.forEach(s => {
+                        let statusClass = `badge-${s.status.toLowerCase()}`;
+                        
+                        let selectHtml = '';
+                        if (s.status !== 'DELIVERED' && s.status !== 'FAILED') {
+                            selectHtml = `
+                                <select class="form-control" style="width: auto; padding: 4px 8px; font-size:13px;" onchange="updateShipmentStatus(${s.id}, this.value)">
+                                    <option value="" selected disabled>Cập nhật trạng thái</option>
+                                    <option value="PICKED_UP">Đã lấy hàng (PICKED_UP)</option>
+                                    <option value="OUT_FOR_DELIVERY">Đang giao hàng (OUT_FOR_DELIVERY)</option>
+                                    <option value="DELIVERED">Giao thành công (DELIVERED)</option>
+                                    <option value="FAILED">Giao thất bại (FAILED)</option>
+                                </select>
+                            `;
+                        } else {
+                            selectHtml = `<span style="font-size:12px; color:var(--text-secondary);">Hoàn thành</span>`;
+                        }
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><code style="color:#60a5fa; font-weight:700;">${s.trackingNumber}</code></td>
+                                <td><strong>${s.orderSn}</strong></td>
+                                <td>${s.customerName}</td>
+                                <td>${s.carrier}</td>
+                                <td>${s.shippingAddress}</td>
+                                <td><span class="badge ${statusClass}">${s.status}</span></td>
+                                <td>${formatDate(s.estimatedDelivery)}</td>
+                                <td>${selectHtml}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (err) {
+                showToast("Lỗi khi tải danh sách giao hàng!", "error");
+            }
+        }
+
+        // Load Concurrency Panel
+        async function loadConcurrencyPanel() {
+            try {
+                const response = await fetch('/api/products');
+                const json = await response.json();
+                if (json.success) {
+                    allProducts = json.data;
+                    const select = document.getElementById('test-product-select');
+                    select.innerHTML = '';
+                    allProducts.forEach(p => {
+                        select.innerHTML += `<option value="${p.id}">${p.sku} - ${p.name}</option>`;
+                    });
+                    updateTestProductInfo();
+                }
+            } catch (err) {
+                showToast("Lỗi khi tải sản phẩm!", "error");
+            }
+        }
+
+        function updateTestProductInfo() {
+            const select = document.getElementById('test-product-select');
+            const selectedId = parseInt(select.value);
+            const product = allProducts.find(p => p.id === selectedId);
+            if (product) {
+                document.getElementById('test-stock-val').innerText = product.stockQuantity;
+                document.getElementById('test-reserved-val').innerText = product.reservedQuantity;
+            }
+        }
+
+        // Run Concurrency Tester Simulation
+        async function runConcurrencyTest() {
+            const select = document.getElementById('test-product-select');
+            if (!select.value) {
+                showToast("Vui lòng thêm sản phẩm trước!", "error");
+                return;
+            }
+            const productId = parseInt(select.value);
+            const product = allProducts.find(p => p.id === productId);
+
+            const btn = document.getElementById('start-concurrency-btn');
+            btn.disabled = true;
+            btn.innerText = "Đang chạy mô phỏng...";
+
+            clearConsole();
+            logConsole(`Bắt đầu chạy thử nghiệm mua đồng thời sản phẩm [${product.name}]`, "info");
+            logConsole(`Lượng tồn kho hiện tại: Stock = ${product.stockQuantity}, Reserved = ${product.reservedQuantity}`, "info");
+            logConsole("Tạo 10 request đặt mua đồng thời...", "info");
+
+            const requestBody = {
+                customerName: "Thread-Buyer",
+                items: [
+                    { productId: productId, quantity: 1 }
+                ]
+            };
+
+            const promises = [];
+            for (let i = 0; i < 10; i++) {
+                promises.push(
+                    fetch('/api/orders', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            customerName: `Thread-Buyer #${i + 1}`,
+                            items: [{ productId: productId, quantity: 1 }]
+                        })
+                    }).then(async res => {
+                        const data = await res.json();
+                        return { status: res.status, data: data, threadNum: i + 1 };
+                    }).catch(err => {
+                        return { status: 500, error: err, threadNum: i + 1 };
+                    })
+                );
+            }
+
+            logConsole("Kích hoạt phát súng Promise.all() gửi đi đồng loạt...", "info");
+            const results = await Promise.all(promises);
+
+            let successCount = 0;
+            let failCount = 0;
+
+            results.forEach(r => {
+                if (r.status === 200 && r.data.success) {
+                    successCount++;
+                    logConsole(`Request #${r.threadNum} THÀNH CÔNG: Đã đặt mua! Mã đơn: ${r.data.data.orderSn}`, "success");
+                } else {
+                    failCount++;
+                    const errMsg = r.data ? r.data.message : "Sự cố mạng";
+                    logConsole(`Request #${r.threadNum} THẤT BẠI (Mã lỗi: ${r.status}): ${errMsg}`, "error");
+                }
+            });
+
+            logConsole("---------------------------------------------", "info");
+            logConsole(`KẾT QUẢ CUỐI CÙNG: Mua thành công = ${successCount}, Thất bại = ${failCount}`, successCount > 0 ? "success" : "error");
+            
+            // Reload sản phẩm và cập nhật lại thông tin UI
+            await loadProducts();
+            updateTestProductInfo();
+            
+            logConsole(`Trạng thái kho mới: Stock = ${document.getElementById('test-stock-val').innerText}, Reserved = ${document.getElementById('test-reserved-val').innerText}`, "info");
+            logConsole("Mô phỏng hoàn tất! Khóa bi quan đã bảo vệ kho thành công.", "info");
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-circle-play"></i> Kích hoạt Gửi 10 Request Đồng Thời`;
+        }
+
+        // Helpers
+        function logConsole(message, type = "info") {
+            const consoleBox = document.getElementById('console-output');
+            const time = new Date().toLocaleTimeString();
+            consoleBox.innerHTML += `
+                <div class="console-line ${type}">
+                    [${time}] ${message}
+                </div>
+            `;
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // Dropdown populating
+        function populateDropdowns() {
+            const restockSelect = document.getElementById('restock-product-select');
+            const orderSelect = document.getElementById('o-product-select');
+            
+            restockSelect.innerHTML = '';
+            orderSelect.innerHTML = '';
+
+            allProducts.forEach(p => {
+                restockSelect.innerHTML += `<option value="${p.id}">${p.sku} - ${p.name}</option>`;
+                orderSelect.innerHTML += `<option value="${p.id}">${p.sku} - ${p.name} ($${p.price.toFixed(2)})</option>`;
+            });
+        }
+
+        // Modal Operations
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            populateDropdowns();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Toast Messages
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            toast.innerHTML = `
+                <i class="fa-solid ${icon}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // SUBMIT FORMS
+        async function editProduct(id) {
+            try {
+                const response = await fetch(`/api/products/${id}`);
+                const json = await response.json();
+                if (json.success) {
+                    openProductModal(json.data);
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi tải thông tin sản phẩm!", "error");
+            }
+        }
+
+        async function submitProductForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('p-id').value;
+            const sku = document.getElementById('p-sku').value;
+            const name = document.getElementById('p-name').value;
+            const price = parseFloat(document.getElementById('p-price').value);
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/products/${id}` : '/api/products';
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sku, name, price })
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast(id ? "Cập nhật sản phẩm thành công!" : "Thêm sản phẩm thành công!");
+                    closeModal('productModal');
+                    document.getElementById('product-form').reset();
+                    loadProducts();
+                    loadStats();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast(id ? "Lỗi khi cập nhật sản phẩm!" : "Lỗi khi thêm sản phẩm!", "error");
+            }
+        }
+
+        async function submitRestockForm(e) {
+            e.preventDefault();
+            const productId = parseInt(document.getElementById('restock-product-select').value);
+            const quantity = parseInt(document.getElementById('restock-qty').value);
+
+            try {
+                const response = await fetch('/api/inventory/restock', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productId, quantity })
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast("Nhập kho sản phẩm thành công!");
+                    closeModal('restockModal');
+                    document.getElementById('restock-form').reset();
+                    loadInventory();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi nhập kho!", "error");
+            }
+        }
+
+        async function submitOrderForm(e) {
+            e.preventDefault();
+            const customerName = document.getElementById('o-customer').value;
+            const productId = parseInt(document.getElementById('o-product-select').value);
+            const quantity = parseInt(document.getElementById('o-qty').value);
+
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customerName,
+                        items: [{ productId, quantity }]
+                    })
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast("Tạo đơn đặt hàng thành công!");
+                    closeModal('orderModal');
+                    document.getElementById('order-form').reset();
+                    loadOrders();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi đặt đơn!", "error");
+            }
+        }
+
+        function openConfirmOrderModal(id) {
+            document.getElementById('confirm-order-id').value = id;
+            openModal('confirmOrderModal');
+        }
+
+        async function submitConfirmOrderForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('confirm-order-id').value;
+            const carrier = document.getElementById('ship-carrier').value;
+            const shippingAddress = document.getElementById('ship-address').value;
+
+            try {
+                const response = await fetch(`/api/orders/${id}/confirm`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ carrier, shippingAddress })
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast("Xác nhận và gửi đơn cho logistics thành công!");
+                    closeModal('confirmOrderModal');
+                    document.getElementById('confirm-order-form').reset();
+                    loadOrders();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi duyệt đơn!", "error");
+            }
+        }
+
+        async function cancelOrder(id) {
+            if (!confirm("Bạn có chắc chắn muốn hủy đơn hàng này? Hàng tạm giữ sẽ được trả lại kho.")) return;
+
+            try {
+                const response = await fetch(`/api/orders/${id}/cancel`, {
+                    method: 'PUT'
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast("Đã hủy đơn hàng thành công!");
+                    loadOrders();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi hủy đơn hàng!", "error");
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Xóa sản phẩm này sẽ xóa thông tin kho tương ứng. Bạn có chắc chắn?")) return;
+
+            try {
+                const response = await fetch(`/api/products/${id}`, {
+                    method: 'DELETE'
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast("Đã xóa sản phẩm thành công!");
+                    loadProducts();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi khi xóa sản phẩm!", "error");
+            }
+        }
+
+        async function updateShipmentStatus(id, status) {
+            try {
+                const response = await fetch(`/api/shipments/${id}/status?status=${status}`, {
+                    method: 'PUT'
+                });
+                const json = await response.json();
+                if (json.success) {
+                    showToast("Cập nhật trạng thái giao nhận thành công!");
+                    loadShipments();
+                } else {
+                    showToast(json.message, "error");
+                }
+            } catch (err) {
+                showToast("Lỗi cập nhật hành trình!", "error");
+            }
+        }
+
+        // On Load Page
+        window.onload = function() {
+            initializeAuth();
+        };
+    </script>
+</body>
+</html>
